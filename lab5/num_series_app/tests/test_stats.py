@@ -1,29 +1,108 @@
+"""Тесты модуля num_series.stats."""
+
 import pytest
-
-from num_series.stats import mean, median, spread, summarize
-
-
-def test_mean():
-    assert mean([1, 2, 3, 4]) == pytest.approx(2.5)
+from num_series.stats import mean, median, spread, trimmed_mean, summarize
 
 
-def test_median_odd_and_even():
-    assert median([3, 1, 2]) == pytest.approx(2.0)
-    assert median([1, 2, 3, 4]) == pytest.approx(2.5)
+class TestMean:
+    @pytest.mark.parametrize(
+        "data, expected",
+        [
+            ([1], 1.0),
+            ([1, 2, 3], 2.0),
+            ([1, 2, 3, 4], 2.5),
+            ([-5, 5], 0.0),
+            ([0, 0, 0], 0.0),
+        ],
+    )
+    def test_basic(self, data, expected):
+        assert mean(data) == pytest.approx(expected)
+
+    def test_empty_raises(self):
+        with pytest.raises(ValueError, match="пуст"):
+            mean([])
+
+    def test_floats(self):
+        assert mean([0.1, 0.2, 0.3]) == pytest.approx(0.2)
 
 
-def test_spread():
-    assert spread([1, 5, 3]) == pytest.approx(4.0)
+class TestMedian:
+    @pytest.mark.parametrize(
+        "data, expected",
+        [
+            ([1], 1),
+            ([1, 2, 3], 2),
+            ([3, 1, 2], 2),
+            ([1, 2, 3, 4], 2.5),
+            ([4, 1, 3, 2], 2.5),
+            ([-3, -1, -2], -2),
+            ([0, 0, 0, 0], 0),
+        ],
+    )
+    def test_basic(self, data, expected):
+        assert median(data) == pytest.approx(expected)
 
-
-def test_summarize():
-    result = summarize([1, 2, 3, 4])
-    assert result["count"] == 4
-    assert result["min"] == pytest.approx(1.0)
-    assert result["max"] == pytest.approx(4.0)
-
-
-def test_empty_series_raises():
-    for func in (mean, median, spread, summarize):
+    def test_empty_raises(self):
         with pytest.raises(ValueError):
-            func([])
+            median([])
+
+    def test_resistant_to_outlier(self):
+        clean = [1, 2, 3, 4, 5]
+        with_outlier = [1, 2, 3, 4, 1000]
+        assert median(clean) == 3
+        assert median(with_outlier) == 3
+
+
+class TestSpread:
+    @pytest.mark.parametrize(
+        "data, expected",
+        [
+            ([5], 0),
+            ([1, 2, 3], 2),
+            ([-10, 10], 20),
+            ([0, 0, 0], 0),
+        ],
+    )
+    def test_basic(self, data, expected):
+        assert spread(data) == expected
+
+    def test_empty_raises(self):
+        with pytest.raises(ValueError):
+            spread([])
+
+
+class TestTrimmedMean:
+    @pytest.mark.parametrize(
+        "data, proportion, expected",
+        [
+            ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 0.1, 5.5),
+            ([100, 2, 3, 4, 5, 6, 7, 8, 9, -100], 0.1, 5.5),
+            ([1, 2, 3, 4], 0.0, 2.5),
+            (list(range(1, 21)), 0.1, 10.5),
+        ],
+    )
+    def test_manual_cases(self, data, proportion, expected):
+        assert trimmed_mean(data, proportion=proportion) == pytest.approx(expected)
+
+    def test_empty_raises(self):
+        with pytest.raises(ValueError, match="пуст"):
+            trimmed_mean([])
+
+
+class TestSummarize:
+    def test_keys(self):
+        s = summarize([1, 2, 3, 4, 5])
+        assert set(s) == {"count", "mean", "median", "spread", "min", "max", "trimmed_mean_10"}
+
+    def test_values(self):
+        s = summarize([1, 2, 3, 4, 5])
+        assert s["count"] == 5
+        assert s["mean"] == pytest.approx(3.0)
+        assert s["median"] == 3
+        assert s["spread"] == 4
+        assert s["min"] == 1
+        assert s["max"] == 5
+
+    def test_empty_raises(self):
+        with pytest.raises(ValueError):
+            summarize([])
