@@ -1,0 +1,17 @@
+{
+  "folders": [
+    {
+      "name": "lab6-dispatch",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "files.encoding": "utf8",
+    "python.testing.pytestEnabled": false,
+    "python.testing.unittestEnabled": false,
+    "terminal.integrated.env.windows": {
+      "PYTHONUTF8": "1",
+      "PYTHONIOENCODING": "utf-8"
+    }
+  }
+}

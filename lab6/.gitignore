@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.vscode/*.log
+shipments_test.json
+summary_test.json
+summary_empty.json
