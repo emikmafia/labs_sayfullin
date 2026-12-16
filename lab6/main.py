@@ -101,7 +101,11 @@ def cmd_edit(reg):
     fields["date"] = ask(f"Дата [{rec['date']}]: ") or rec["date"]
     fields["product"] = ask(f"Продукт [{rec['product']}]: ") or rec["product"]
     vol = ask(f"Объём [{rec['volume']}]: ") or str(rec["volume"])
-    fields["volume"] = float(vol)
+    try:
+        fields["volume"] = float(vol)
+    except ValueError:
+        print("объём должен быть числом")
+        return
     fields["destination"] = ask(f"Пункт назначения [{rec['destination']}]: ") or rec["destination"]
     fields["transport"] = ask(f"Транспорт [{rec['transport']}]: ") or rec["transport"]
     fields["status"] = ask(f"Статус [{rec['status']}]: ") or rec["status"]
